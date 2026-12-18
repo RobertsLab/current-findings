@@ -1,0 +1,324 @@
+---
+title: "Red Whale: Public Eastern Oyster DNA Methylation Data Reprocessed on Two Reference Assemblies"
+subtitle: "A short non-peer-reviewed scientific report"
+author:
+  - name: Steven Roberts
+    affiliation: University of Washington
+date: "2026-12-18"
+date-modified: "2026-12-18"
+description: "Seven public C. virginica methylation studies on two genomes: methylated genes are more expressed and steadier; single responsive genes rarely hold."
+categories: [oysters, epigenetics, dna-methylation, gene-expression, genomics, reanalysis, open-science]
+status: "Not peer reviewed"
+report_type: "Reanalysis of public data"
+lab: "Roberts Lab"
+project: "Red Whale"
+species:
+  - Crassostrea virginica
+topic:
+  - DNA methylation
+  - gene expression
+  - reference genome assemblies
+  - paper replication
+  - cross-study comparison
+github_repo: "https://github.com/sr320/project-red-whale"
+data_url: "https://sr320.github.io/project-red-whale/"
+format:
+  html:
+    toc: true
+    number-sections: true
+bibliography: references.bib
+---
+
+::: {.callout-warning}
+## Status
+
+This report is a Roberts Lab working manuscript. It has not been peer reviewed.
+
+It is shared to make small scientific efforts, preliminary analyses, technical observations, and exploratory work openly available.
+:::
+
+::: {.callout-note}
+## Source
+
+This report was drafted from the results recorded in the [project-red-whale](https://github.com/sr320/project-red-whale) repository as of 2026-12-17 (commit `7842f55`). It is a summary of that repository, not a migrated manuscript. Every number here comes from the repository's committed tables and results documents.
+:::
+
+## Abstract
+
+Red Whale reprocesses every public DNA methylation dataset for the eastern oyster (*Crassostrea virginica*) from raw reads with one pipeline, so that studies can be compared. Each dataset is processed twice, once on each of the species' two chromosome-level reference assemblies, and the two sets of results are kept apart. Eight studies were found (214 methylation runs, about 0.61 TB). Seven are summarized on both assemblies and one, a MethylRAD study, is excluded. Four findings stand out.
+
+1. **More methylated genes are more expressed and vary less between animals.** This holds in all four studies with paired RNA-seq (Spearman ρ 0.38 to 0.63 for expression level; partial ρ −0.21 to −0.36 for expression noise at equal expression) and on both assemblies.
+2. **There is no evidence that methylation and expression change together under treatment, and little power to find any.** Baseline methylation does not predict which genes respond: the apparent association is no stronger than shuffled group labels give.
+3. **MBD-BS ranks genes much as whole-genome bisulfite sequencing does (ρ 0.90 to 0.94) but cannot give their methylation level.** Its percentages run 9 to 21 points too high. epiGBS levels are closer, over far fewer genes.
+4. **Of 115 claims in five published papers, 47 could be tested at gene level: 12 replicated, 20 partly, 14 did not and 1 was inconclusive.** General patterns replicated every time. Named treatment-responsive genes almost never did, and on our own data only 16 to 42% of pCO~2~- or nutrient-responsive methylation genes stay significant on the second assembly, although 86 to 98% keep their direction.
+
+## Background
+
+DNA methylation in the eastern oyster has been measured in a small number of studies, each with its own chemistry, tissue, reference version, trimming, filters and statistical test. Their results cannot be set side by side as published. Red Whale is the *C. virginica* counterpart of [White Whale](https://github.com/RobertsLab/project-white-whale), which does the same for the Pacific oyster: all public data, one pipeline, one registry, and results kept as committed tables.
+
+The project has two goals:
+
+1. **Methylation and gene expression** in every study with paired RNA-seq: gene-body methylation against expression level and variability, whether differential methylation and differential expression fall on the same genes, and whether baseline methylation predicts plasticity.
+2. **The methylome across studies:** the landscape from the one whole-genome study, how far the other chemistries agree with it gene by gene, and whether each paper's own claims replicate under one shared model.
+
+A "core methylome" across tissues and populations is not a goal. One whole-genome study cannot support it.
+
+### Two reference assemblies
+
+*C. virginica* has two chromosome-level RefSeq assemblies (@tbl-assemblies). The published methylation papers used C_virginica-3.0. It is 156 Mb larger than the 2025 assembly, which is consistent with retained haplotigs, and haplotigs split reads between two copies of one locus. So every dataset is run on both. C_virginica-3.0 is the **lead**, because results on it can be checked against a paper's genes directly. The 2025 assembly is the **second-assembly check**: a result that appears only on the lead is reported as assembly-dependent.
+
+| Assembly | Released | Size | Genes | Role |
+|---|---|---|---|---|
+| `GCF_002022765.2` (C_virginica-3.0) | 2017 | 685 Mb | 39,505 | Lead |
+| `GCF_053477285.1` (ASM5347728v1) | 2025 | 529 Mb | 35,738 | Second-assembly check |
+
+: The two reference assemblies. {#tbl-assemblies}
+
+Results from the two assemblies are never combined and lift-over is never used. They are compared only at gene level, through a gene map built from NCBI's own comparison of the two annotations.
+
+## Methods
+
+### Finding the data
+
+Public data were found by a sweep of ENA runs for the species, then NCBI SRA, BioProject and GEO, PubMed, Europe PMC full text and each paper's data statement (2026-12-01). Eight studies were registered (@tbl-studies). Two would have been missed by a search on species and library strategy: PRJNA1327452 is deposited with library strategy `OTHER`, and PRJNA899931 is deposited under the taxon "oyster metagenome". Both studies deposited as RRBS are epiGBS (an AseI and NsiI double digest). GEO holds no *C. virginica* methylation series.
+
+| Study | BioProject | Chemistry | Tissue | Design | Libraries | Paired RNA-seq | Paper |
+|---|---|---|---|---|---|---|---|
+| Venkataraman 2024 | PRJNA1089235 | WGBS | female gonad, sperm | pCO~2~ | 26 | same animals | @venkataraman2024dna |
+| Downey-Wall 2020 | PRJNA594029 | MBD-BS | mantle | pCO~2~ | 23 | same animals | @downeywall2020ocean |
+| Johnson 2020 Dermo | PRJNA604121 | epiGBS | gill | natural *Perkinsus marinus* infection | 40 | same animals, 3' Tag-seq | @johnson2020characterizing |
+| Venkataraman 2020 | PRJNA513384 | MBD-BS | gonad | pCO~2~ | 10 | none | @venkataraman2020general |
+| Johnson & Kelly 2020 salinity | PRJNA488288 | epiGBS | gill | four Louisiana estuaries | 77 | none | @johnson2020population |
+| Roberts 2018 | PRJNA449904 | MBD-BS | gill | crude oil | 6 | none | none found |
+| URI 2022 | PRJNA899931 | MBD-BS | gut | nutrient enrichment | 12 | same animals | none found |
+| McDonough 2026 | PRJNA1327452 | MethylRAD | whole body | hypoxia | 20 | none | @mcdonough2026prior |
+
+: The eight registered studies. {#tbl-studies}
+
+The McDonough 2026 study is excluded. MethylRAD gives tag counts, not methylation proportions, no workflow here handles it, and it has about 0.68 M usable reads per sample.
+
+### Methylation pipeline
+
+All workflows are Nextflow [@ditommaso2017nextflow] with pinned containers. Reads are trimmed once with Trim Galore 0.6.10 and then aligned to each assembly with Bismark 0.24.2 [@krueger2011bismark]. Alignment, methylation calling, masking, QC, gene tables, differential tests and RNA-seq quantification are all done per assembly.
+
+- **Pilot.** Before a full run, a subsample of two libraries per study is aligned in each Bismark mode to settle the library type, and its M-bias plot sets the clipping.
+- **SNP mask.** CpGs on a C/T SNP are masked. One mask per assembly was called with BISCUIT 1.10.2 [@zhou2024biscuit] from the 26 pooled WGBS libraries of Venkataraman 2024. It masks 7.7% of CpGs on the lead assembly and 10.7% on the 2025 assembly.
+- **QC gate.** A library must reach thresholds for mapping (20%), bisulfite conversion (98%; 97.5% for MBD-BS) and CpGs covered at 5x or more (1,000,000 for WGBS, 500,000 for MBD-BS, 100,000 for epiGBS). Conversion is taken as 100 minus non-CpG methylation, since no study has a spike-in. The MBD-BS and epiGBS thresholds are provisional. The salinity study, whose libraries are very shallow, uses 20,000 CpGs.
+- **Gene tables.** For each gene, methylated and total calls are summed over the gene body and over the promoter (1,000 bp upstream to 200 bp downstream of the transcription start site). A gene counts in a library when it has at least 5 covered CpGs.
+- **Chemistry tiers.** WGBS and epiGBS are treated as base-resolution. MBD-BS is its own tier: it gives per-CpG calls, but only in regions methylated enough to be captured. It is reported per study and never pooled, and it is left out of the genome-wide landscape and of any "unmethylated" call.
+
+Two studies needed special handling. Roberts 2018 runs with Bismark's `filter_non_conversion`, which removes its large fraction of unconverted reads. URI 2022 is very shallow (about 1 M read pairs a library); its depth threshold is 10,000 CpGs at 5x. It was lowered from 20,000, where 7 of 12 libraries passed, after those results were known.
+
+### Differential methylation and paper replication
+
+Differential methylation is tested per gene (gene body or promoter, summed calls) with the DSS beta-binomial model for general designs, at FDR < 0.05 [@feng2014bayesian; @park2016differential]. Every study gets the same model.
+
+For the five studies with a paper, each claim in the paper was written down and given a verdict against our lead-assembly results: replicated, partly, not replicated, inconclusive or not testable. Papers mostly count single CpGs or small regions while we count genes, so counts are compared by presence only, and named genes are matched by symbol or product description.
+
+### RNA-seq and methylation against expression
+
+RNA-seq from the four paired studies is quantified with salmon 1.10.3 [@patro2017salmon] on each assembly. Differential expression uses DESeq2 1.50.2 [@love2014moderated] at FDR < 0.05. Libraries are matched to methylation libraries by treatment group, not animal to animal. In Venkataraman 2024 only females are used, because the male RNA-seq libraries are largely genomic DNA.
+
+- **Level.** Expression (mean log~2~(TPM + 1)) against gene-body methylation, with Spearman's ρ and a two-lines test for a rise and fall [@simonsohn2018two].
+- **Variability.** Expression noise is log~2~ CV² across replicate libraries, minus the median for genes expressed as highly. It is correlated with gene-body methylation with expression held constant (partial Spearman). It is variation between animals, not between cells.
+- **Isoform diversity.** Normalized entropy of a gene's isoform shares, tested the same way.
+- **Co-change.** Whether genes with changed methylation overlap genes with changed expression. The overlap is tested only when chance alone would put at least one gene in both sets.
+- **Plasticity.** Whether fold changes are larger in less methylated genes. This is called supported only if partial ρ is −0.1 or stronger and stronger than 95% of 200 shuffles of the group labels.
+
+A partial ρ under 0.1 is called negligible whatever its p-value, because with thousands of genes ρ = 0.03 is "significant".
+
+### Cross-study comparison
+
+A study's value for a gene is the mean over its samples with at least 5 covered CpGs, kept when at least half of its samples have them. Each study is compared with the WGBS study. The "most possible" ρ is the correlation expected if only noise between samples separated the two studies, estimated from split-half reliabilities.
+
+### Second-assembly check
+
+Genes are paired between assemblies only through the gene map, and only when the pairing is one to one. That is 22,165 of the lead assembly's 39,505 genes (56%). A gene's methylation level **holds** when its level on the two assemblies differs by no more than 10 percentage points, is **assembly-dependent** when it differs by more, and is **not comparable** when the gene has no one-to-one partner or too little coverage. A gene significant on the lead holds when its partner is significant in the same direction on the 2025 assembly.
+
+## Results
+
+### Seven studies are summarized on both assemblies
+
+@tbl-qc gives the libraries that pass the QC gate. QC verdicts agree between assemblies except for one library in each epiGBS study, and each of those only just fails on the 2025 assembly.
+
+| Study | Chemistry | Methylation libraries passing, lead / check, of total | RNA-seq libraries passing, lead / check, of total |
+|---|---|---|---|
+| Venkataraman 2024 | WGBS | 26 / 26 of 26 | 16 / 18 of 26 |
+| Venkataraman 2020 | MBD-BS | 9 / 9 of 10 | |
+| Downey-Wall 2020 | MBD-BS | 23 / 23 of 23 | 24 / 24 of 24 |
+| Johnson 2020 Dermo | epiGBS | 28 / 27 of 40 | 39 / 40 of 40 |
+| Johnson & Kelly 2020 salinity | epiGBS | 46 / 45 of 77 | |
+| Roberts 2018 | MBD-BS | 4 / 4 of 6 | |
+| URI 2022 | MBD-BS | 12 / 12 of 12 (lowered gate) | 12 / 12 of 12 |
+
+: Libraries passing QC on the lead and check assemblies. {#tbl-qc}
+
+### Most gene bodies are unmethylated
+
+In the one whole-genome study [@venkataraman2024dna], about 62% of gene bodies are under 10% methylated in both female gonad and sperm. Sperm has more highly methylated gene bodies: 24% are at 50% or more, against 20% in female gonad. Promoters are mostly unmethylated (86% under 10% in both).
+
+### More methylated genes are more expressed, and steadier
+
+Gene-body methylation is positively correlated with expression in all four studies with paired RNA-seq (@tbl-regulation, @fig-regulation). In the WGBS study, 37% of genes under 10% methylation have TPM ≥ 1, against 97% of genes at 50 to 70%. At equal expression, more methylated genes also vary less between replicate animals in every study. Isoform diversity is not associated with methylation.
+
+| | Venkataraman 2024 | Downey-Wall 2020 | Johnson 2020 Dermo | URI 2022 |
+|---|---|---|---|---|
+| Methylation; RNA-seq | WGBS; paired-end | MBD-BS; paired-end | epiGBS; 3' Tag-seq | MBD-BS; paired-end |
+| Libraries (methylation / RNA-seq) | 16 / 16, females | 23 / 24 | 28 / 39 | 12 / 12 |
+| Level: methylation vs expression, ρ (genes) | 0.63 (37,516) | 0.43 (34,248) | 0.38 (14,704) | 0.47 (17,945) |
+| Variability: vs noise at equal expression, partial ρ | −0.30 | −0.36 | −0.25 | −0.21 |
+| Isoform diversity at equal expression, partial ρ | −0.04, negligible | −0.03, negligible | not measurable | −0.02, no association |
+| Co-change: genes changed in both / methylation / expression | 1 / 32 / 19 | 0 / 82 / 35 | 0 / 15, 4, 7 / 0, 0, 11 | 0 / 58 / 19 |
+| Plasticity | no more than noise | no more than noise | no more than noise | negligible |
+
+: Gene-body methylation against expression on the lead assembly. Co-change counts are genes tested on both sides. The three Dermo values are infection classes B, C and D. {#tbl-regulation}
+
+![Gene-body methylation against expression level (left) and expression noise (right) in the four studies with paired RNA-seq, on each assembly. Every relationship has the same sign and a similar size on both.](figures/fig-methylation-expression.png){#fig-regulation}
+
+### No evidence that methylation and expression change together
+
+Few genes change methylation or expression under treatment, so chance alone would put fewer than one gene in both sets and the overlap is not tested. One gene changed both in the Venkataraman 2024 females and none did in the other three studies.
+
+Less methylated genes do show larger fold changes (partial ρ −0.10 to −0.27). Shuffling the group labels gives correlations just as strong (p 0.29 to 0.89). This is the replicate noise described above, not a response to treatment: noisier genes show larger fold changes when nothing has changed, and less methylated genes are noisier.
+
+### MBD-BS ranks genes well but cannot give their level
+
+@tbl-chemistry and @fig-chemistry compare each study's gene-body methylation with the WGBS study.
+
+| Study | Method, tissue | Genes measured | ρ | Most possible ρ | ρ, genes ≥ 10% | Median difference |
+|---|---|---|---|---|---|---|
+| Johnson 2020 Dermo | epiGBS, gill | 39% | 0.81 | 0.96 | 0.47 | 0.0 points |
+| Johnson & Kelly 2020 salinity | epiGBS, gill | 7% | 0.84 | 0.97 | 0.55 | −0.2 points |
+| Downey-Wall 2020 | MBD-BS, mantle | 89% | 0.94 | 0.98 | 0.70 | +18.1 points |
+| Roberts 2018 | MBD-BS, gill | 85% | 0.90 | 0.96 | 0.71 | +9.4 points |
+| Venkataraman 2020 | MBD-BS, gonad | 80% | 0.94 | 0.98 | 0.70 | +21.4 points |
+| URI 2022 | MBD-BS, gut | 49% | 0.91 | 0.97 | 0.68 | +15.6 points |
+
+: Gene-body methylation in each study against the WGBS study. {#tbl-chemistry}
+
+![Agreement of each study's gene-body methylation with the WGBS study: rank correlation, median difference in methylation level and share of genes measured.](figures/fig-chemistry-vs-wgbs.png){#fig-chemistry}
+
+- **MBD-BS reads far too high.** It captures methylated fragments, so a gene with a few methylated copies looks mostly methylated. Genes at 2 to 10% in WGBS read 24 to 48% in MBD-BS. A percentage cut-off from WGBS should not be applied to MBD-BS.
+- **Much of the agreement is between methylated and unmethylated genes.** Leaving out genes under 10% in WGBS lowers ρ for every study, to about 0.70 for MBD-BS and 0.47 to 0.55 for epiGBS.
+- **Tissue matters little at this scale.** Mantle MBD-BS agrees with gonad WGBS as well as gonad MBD-BS does.
+- **epiGBS levels are close to WGBS but cover few genes:** 39% in one study and 7% in the other.
+
+### Published claims: patterns replicate, named genes do not
+
+The five papers make 115 claims. Of these, 68 could not be tested from gene-level tables, mostly because they count single CpGs, describe genome features other than gene bodies and promoters, or need analyses not run here. Of the 47 testable claims, 12 replicated, 20 partly, 14 did not and 1 was inconclusive (@tbl-replication, @fig-replication).
+
+| Study | Replicated | Partly | Not replicated | Inconclusive | Not testable |
+|---|---|---|---|---|---|
+| Venkataraman 2020 | 3 | 2 | 3 | 1 | 18 |
+| Venkataraman 2024 | 3 | 2 | 0 | 0 | 14 |
+| Downey-Wall 2020 | 3 | 12 | 5 | 0 | 13 |
+| Johnson 2020 Dermo | 0 | 2 | 2 | 0 | 9 |
+| Johnson & Kelly 2020 salinity | 3 | 2 | 4 | 0 | 14 |
+
+: Verdicts on each paper's claims, lead assembly. {#tbl-replication}
+
+![Verdicts on the 47 testable claims, by kind of claim.](figures/fig-replication-by-claim.png){#fig-replication}
+
+Claims about overall methylation level and about gene bodies against promoters replicated every time (6 of 6). Claims naming responsive genes almost never did: 11 of 12 did not replicate and 1 did partly.
+
+"Did not replicate" is not "wrong". The papers mostly tested single CpGs or small regions, and a whole-gene test can average one CpG away. For 21 of the 47 claims, "partly" was the best verdict our gene-level tests could give, and 17 of the 20 "partly" verdicts are among those.
+
+### Methylation levels agree between assemblies
+
+Global CpG methylation agrees within 1 percentage point between assemblies in every library of every study. Of the gene bodies that can be compared, 80 to 90% hold within 10 points in all seven studies (@tbl-assembly-genes).
+
+| Study | Gene bodies compared | Hold | Holds, % of compared | Spearman ρ | Median absolute difference (points) |
+|---|---|---|---|---|---|
+| Venkataraman 2024, WGBS | 21,933 | 19,255 | 87.8 | 0.93 | 0.87 |
+| Venkataraman 2020, MBD-BS | 18,797 | 15,353 | 81.7 | 0.94 | 1.89 |
+| Johnson 2020 Dermo, epiGBS | 7,529 | 6,057 | 80.4 | 0.91 | 0.89 |
+| Johnson & Kelly 2020 salinity, epiGBS | 1,234 | 1,105 | 89.5 | 0.92 | 0.48 |
+| Downey-Wall 2020, MBD-BS | 20,388 | 16,483 | 80.8 | 0.93 | 1.85 |
+| Roberts 2018, MBD-BS | 19,831 | 16,588 | 83.6 | 0.92 | 1.78 |
+| URI 2022, MBD-BS | 12,017 | 10,555 | 87.8 | 0.93 | 1.97 |
+
+: Gene-body methylation level on the lead assembly against the 2025 assembly. {#tbl-assembly-genes}
+
+- **Assembly-dependent genes are not biased in one direction.** In every study about half are higher on each assembly.
+- **Part of the disagreement comes from the gene model.** Genes whose model NCBI rates as identical or similar on the two assemblies hold more often than genes whose model changed (82 to 91% against 69 to 86%). The gap is widest for MBD-BS.
+- **The real limit is the gene map.** 17,340 lead genes (44%) have no one-to-one partner and cannot be checked at all.
+- **The 2025 assembly covers about 11% fewer CpGs at 5x for WGBS,** which matches its smaller size. The four MBD-BS studies map 3 to 5 points better on it.
+
+Nothing here argues for changing the lead assembly.
+
+### The Dermo mapping gap comes from how the reads were deposited
+
+The Dermo epiGBS study maps 19 points lower on the 2025 assembly, where the other studies range from 2.7 points lower to 5.1 points higher. Its libraries were submitted to SRA as coordinate-sorted BAMs aligned to the lead assembly, and the FASTQ that SRA serves comes from those BAMs. The files hold almost only reads that had aligned to the lead, so the lead's mapping rate (about 97%) is inflated.
+
+In a test of 1 M read pairs from each of four Dermo libraries, 17 to 21% of lead-aligned pairs were lost on the 2025 assembly. A salinity library from the same lab lost 25%, but gained back about 101,000 pairs that had not aligned to the lead, for a net change of −2.8 points. The Dermo files hold few such reads, so their losses are not offset. The mitochondrion, which the 2025 assembly lacks, plays no part: no Dermo pair aligns to it. Global methylation and gene-level agreement in this study are not affected.
+
+### Relationships hold on both assemblies; single genes often do not
+
+Every methylation-expression relationship in @tbl-regulation leads to the same conclusion on the 2025 assembly (@fig-regulation). Single significant genes are much less stable (@tbl-single-genes, @fig-single-genes).
+
+| Study | Test | Significant on lead | Comparable | Hold | Same direction |
+|---|---|---|---|---|---|
+| Venkataraman 2024 | methylation, sex | 9,351 | 6,674 | 5,628 (84%) | 98% |
+| Venkataraman 2024 | methylation, pCO~2~ in females | 47 | 15 | 3 (20%) | 93% |
+| Venkataraman 2024 | methylation, pCO~2~ in males | 181 | 81 | 13 (16%) | 86% |
+| Downey-Wall 2020 | methylation, pCO~2~ | 97 | 55 | 23 (42%) | 98% |
+| Venkataraman 2020 | methylation, pCO~2~ | 76 | 40 | 11 (28%) | 37 of 40 |
+| Johnson & Kelly 2020 salinity | methylation, site LF / SL / VB | 0 / 3 / 1 | 0 / 1 / 1 | 0 / 0 / 0 | 0 of 2 |
+| Johnson 2020 Dermo | methylation, infection B / C / D | 20 / 4 / 11 | 10 / 2 / 1 | 3 / 0 / 0 | 12 of 13 |
+| URI 2022 | methylation, nutrients (confounded) | 63 | 33 | 12 (36%) | 97% |
+| Venkataraman 2024 | expression, pCO~2~ in females | 19 | 12 | 9 (75%) | 100% |
+| Downey-Wall 2020 | expression, pCO~2~ | 58 | 31 | 24 (77%) | 97% |
+| Johnson 2020 Dermo | expression, infection D | 71 | 46 | 18 (39%) | 93% |
+| URI 2022 | expression, nutrients (confounded) | 83 | 43 | 18 (42%) | 95% |
+
+: Genes significant on the lead assembly (FDR < 0.05; gene bodies and expression) and whether their one-to-one partner is significant in the same direction on the 2025 assembly. {#tbl-single-genes}
+
+![Of the comparable genes significant on the lead assembly, the share significant again in the same direction on the 2025 assembly, and the share that keep their direction whether significant or not. Tests with at least 12 comparable genes.](figures/fig-single-genes-across-assemblies.png){#fig-single-genes}
+
+Directions agree, but the significance cut does not carry over. Treatment effects are small, so most genes sit near the cut, and a slightly different count on the other assembly moves them across it. Sex differences in methylation, which are large, hold for 84% of genes.
+
+The salinity study is too thin to judge. Only 147 gene bodies were tested on both assemblies, and both of its comparable significant genes point the other way on the 2025 assembly. Across all 147 the effects do correlate (ρ 0.45 to 0.74 by site).
+
+The one gene that changed both methylation and expression in the Venkataraman 2024 females, LOC111110661, is split in two on the 2025 assembly and so counts as not comparable. One of the two pieces also changes in both there.
+
+## Discussion
+
+Across four studies that differ in chemistry, tissue and laboratory, the same two associations appear: genes with more gene-body methylation are more highly expressed, and at equal expression they vary less between animals. Both hold on a second, independent genome assembly. These are associations across genes. They do not show that methylation sets expression, and the sizes of ρ are not comparable between studies.
+
+What the data do not show is a link between a change in methylation and a change in expression. The studies have too few responsive genes to test co-change at all. The apparent link between low methylation and larger expression responses disappears against shuffled labels. Any future claim that baseline methylation predicts plasticity in this species should include that control.
+
+For anyone using the existing datasets, three practical points follow.
+
+- **MBD-BS can say which genes are methylated, and can test for differences within a study, but its percentages are not methylation levels.** Four of the seven usable studies are MBD-BS.
+- **A gene-level reanalysis reproduces a paper's general description of the methylome but rarely its list of responsive genes.** Much of that is a difference of unit, CpGs against genes, and is a limit of this resource and not a judgment on the papers.
+- **A single treatment-responsive methylation gene from one assembly is weak evidence.** Its direction will probably hold on the other assembly, but its significance probably will not.
+
+### Limitations
+
+- Only one study is whole-genome, so the landscape rests on one tissue pair from one experiment. Chemistry, laboratory and tissue cannot be fully separated, since each study is one laboratory and mostly one tissue.
+- Everything is at gene level. Per-CpG and tile tables were not built, which is why 68 of 115 published claims are not testable.
+- The QC thresholds for MBD-BS and epiGBS are provisional, and no study has a conversion spike-in.
+- The URI 2022 treatment contrast is confounded and is not evidence of a nutrient effect. Treatment is confounded with library order and with position, nutrients were added to two buckets per treatment while the models count oysters as independent, and its depth threshold was lowered after the first results were known. Its level and variability results compare genes within the same oysters and do not depend on the contrast.
+- Dermo infection was natural, so its contrasts are not effects of a treatment.
+- p-values treat genes as independent, which they are not.
+- The second-assembly check can speak for at most 56% of lead genes.
+- No estimate is pooled across studies. A pooled co-change estimate needs three base-resolution studies with enough responsive genes, and there are two.
+
+## Data and code availability
+
+- Code, registry, committed result tables and the full plan: <https://github.com/sr320/project-red-whale>
+- Dashboard and atlas pages (landscape, methods compared, methylation against expression, paper replication): <https://sr320.github.io/project-red-whale/>
+- Per-study replication reports: `data/studies/<STUDY_ID>/GCF_002022765.2/replication.md` in the repository.
+- Second-assembly comparisons: `data/studies/<STUDY_ID>/assembly_check/` in the repository.
+- Raw reads are in NCBI SRA under the BioProjects in @tbl-studies.
+- The figures in this report are drawn by `figures/make_figures.py` from the numbers in the tables above.
+
+## Suggested citation
+
+Roberts, S. B. 2026. *Red Whale: Public Eastern Oyster DNA Methylation Data Reprocessed on Two Reference Assemblies*. Current Findings. Available at: https://robertslab.github.io/current-findings/reports/eastern-oyster-methylation-red-whale/
+
+## Version history
+
+| Version | Date | Notes |
+|---|---|---|
+| 0.1 | 2026-12-18 | Drafted from the project-red-whale repository (`README.md`, `PLAN.md`, `docs/regulation.md`, `docs/cross_study.md`, `docs/assembly_check.md`) at commit `7842f55` |
